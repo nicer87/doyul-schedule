@@ -1,25 +1,36 @@
 /*
- * 서비스워커 — 이 파일은 거의 고칠 일이 없어요.
- * 앱 파일은 '인터넷 우선'으로 받아서 올리면 바로 새 버전이 보이고,
- * 인터넷이 끊기면 저장해 둔 파일로 앱을 연다.
- * 구글 시트 저장 요청(POST)과 version.json 은 저장하지 않는다.
+ * 서비스워커 — 앱 파일 보관 담당.
+ * - 앱 파일은 폰에 저장된 것만 써요(인터넷을 기다리지 않음 → 오프라인에서도 바로 열림).
+ * - 게시 주소(GitHub 등)가 사라져도 저장된 파일로 계속 열려요.
+ * - 업데이트는 오직 [기기 설정 → 최신 버전으로 새로고침]에서만 (js/pwa.js).
+ *   이 파일이 바뀌어도 저장된 앱 파일은 바꾸지 않아요.
+ * - 구글 시트 저장 요청(POST)은 저장하지 않아요.
  */
-var CACHE = 'doyul-app-v1';
+var CACHE = 'doyul-app';          // 이름을 바꾸지 마세요 (바꾸면 저장된 앱 파일을 잃어요)
 var FONT_CACHE = 'doyul-font-v1';
 var CORE = ['./', 'index.html', 'css/app.css', 'js/config.js', 'js/schema.js', 'js/store.js', 'js/app.js', 'js/pwa.js',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+  'manifest.webmanifest', 'version.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+var OLD = ['doyul-app-v1', 'doyul-app-v2'];
+
+function fill(c) {
+  // 처음 설치할 때만 파일을 받아 둔다. 이미 있으면 건드리지 않는다.
+  return c.match('index.html').then(function (hit) {
+    if (hit) return;
+    return Promise.all(CORE.map(function (p) {
+      return fetch(p, { cache: 'no-store' }).then(function (r) { if (r.ok) return c.put(p, r); });
+    }));
+  });
+}
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(fill).catch(function () { }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE && k !== FONT_CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return OLD.indexOf(k) >= 0; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
-
-function timeout(ms) { return new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); }); }
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
@@ -27,17 +38,19 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
 
   if (url.origin === self.location.origin) {
-    if (/\/version\.json$/.test(url.pathname)) return; // 항상 서버에서
-    e.respondWith(
-      Promise.race([fetch(req, { cache: 'no-cache' }), timeout(4000)]).then(function (res) {
-        if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
-        return res;
-      }).catch(function () {
-        return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-          return hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error());
-        });
-      })
-    );
+    if (url.searchParams.has('u')) return; // 업데이트 버튼이 새 파일을 받을 때는 저장본을 거치지 않음
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          return c.match('./').then(function (home) {
+            return home || fetch(req);
+          });
+        }
+        // 저장본에 없는 파일만 인터넷에서 받아 저장
+        return fetch(req).then(function (res) { if (res && res.ok) c.put(req, res.clone()); return res; });
+      });
+    }).catch(function () { return Response.error(); }));
     return;
   }
 
