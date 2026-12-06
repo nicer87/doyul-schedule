@@ -44,14 +44,18 @@ self.Store = (function () {
     if (!C.API_URL) return Promise.reject({ code: 'no_api' });
     body.code = codeOverride != null ? codeOverride : getCode();
     body.who = getWho();
+    var ac = (self.AbortController ? new AbortController() : null);
+    var tm = ac ? setTimeout(function () { ac.abort(); }, 12000) : null; // 신호가 약할 때 오래 매달리지 않게
     return fetch(C.API_URL, {
+      signal: ac ? ac.signal : undefined,
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // 이 형식이어야 구글이 추가 확인 요청 없이 받아줌
       body: JSON.stringify(body), cache: 'no-store', redirect: 'follow'
     }).then(function (r) {
+      if (tm) clearTimeout(tm);
       if (!r.ok) throw { code: 'network' };
       return r.text();
-    }, function () { throw { code: 'network' }; }).then(function (t) {
+    }, function () { if (tm) clearTimeout(tm); throw { code: 'network' }; }).then(function (t) {
       var j;
       try { j = JSON.parse(t); } catch (e) { throw { code: 'bad_deploy' }; } // 로그인 페이지 등이 오면 배포 설정 문제
       if (!j || !j.ok) throw { code: (j && j.error) || 'server', item: j && j.item, message: j && j.message };

@@ -240,6 +240,21 @@
       };
       f.note.value = it ? it.note : '';
       f.contact.addEventListener('input', function () { f.contact.value = fmtPhone(f.contact.value); });
+      // [내 연락처] 폰 연락처에서 한 명 골라 번호(+이름) 채우기. 직접 입력도 그대로 가능
+      var canPick = !!(navigator.contacts && navigator.contacts.select);
+      var pickBtn = h('button', { type: 'button', class: 'mini pick', text: '내 연락처', title: '휴대폰 연락처에서 고르기', onclick: function () {
+        if (!canPick) { toast('이 휴대폰 브라우저는 연락처 불러오기를 지원하지 않아요. 번호를 직접 입력해 주세요'); return; }
+        navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (list) {
+          var c = list && list[0]; if (!c) return;
+          var tels = (c.tel || []).map(function (t) { return String(t).replace(/^\s*\+82[\s-]*/, '0'); });
+          var tel = tels.filter(function (t) { return /^01/.test(t.replace(/\D/g, '')); })[0] || tels[0] || '';
+          var name = String((c.name || [])[0] || '').trim();
+          if (!tel) { toast('그 연락처에는 전화번호가 없어요'); return; }
+          f.contact.value = fmtPhone(tel);
+          if (name && !f.contactName.value.trim()) f.contactName.value = name.slice(0, 30);
+          toast((name || '연락처') + ' 번호를 넣었어요');
+        }).catch(function () { });
+      } });
       var finder = h('a', { class: 'btn ghost', target: '_blank', rel: 'noopener', text: '네이버지도에서 찾기' });
       function syncFinder() { var q = f.location.value.trim() || f.place.value.trim(); finder.href = 'https://map.naver.com/p/search/' + encodeURIComponent(q || ''); }
       f.place.addEventListener('input', syncFinder); syncFinder();
@@ -338,7 +353,7 @@
         fld('요일 (여러 개 선택 가능)', h('div', { class: 'days' }, dayBtns), true),
         fld('시간', h('div', { class: 'two' }, f.start, f.end), true),
         locFld,
-        fld('연락처', h('div', { class: 'ctc' }, f.contactName, f.contact)),
+        h('div', { class: 'fld' }, h('span', { class: 'lb lbrow' }, h('span', { text: '연락처' }), pickBtn), h('div', { class: 'ctc' }, f.contactName, f.contact)),
         feeFld,
         customBox,
         fld('특이사항', f.note),
@@ -450,7 +465,15 @@
           } }) : null)));
       box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '문제가 있을 때' }),
         h('div', { class: 'acts', style: 'flex-wrap:wrap' },
-          h('button', { type: 'button', class: 'btn', text: '최신 버전으로 새로고침', onclick: function () { self.PWA && self.PWA.hardReload(); } }),
+          h('button', { type: 'button', class: 'btn', text: '최신 버전으로 새로고침', onclick: function () {
+            var b = this; if (!self.PWA || b.disabled) return;
+            b.disabled = true; b.textContent = '확인하는 중…';
+            self.PWA.update().then(function (r) {
+              toast(r.msg);
+              if (r.ok && r.reload) setTimeout(function () { location.reload(); }, 900);
+              else { b.disabled = false; b.textContent = '최신 버전으로 새로고침'; }
+            });
+          } }),
           h('button', { type: 'button', class: 'btn dng', text: '가족 코드 다시 입력', onclick: function () { close(); Store.leave(); } }))));
       box.appendChild(h('p', { class: 'hint', text: '앱 버전 ' + ((self.PWA && self.PWA.version()) || '-') }));
       box.appendChild(h('div', { class: 'acts', style: 'margin-top:12px' }, h('span', { class: 'sp' }),
