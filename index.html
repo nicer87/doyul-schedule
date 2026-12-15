@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>도율 학교·학원 시간표</title>
+<title>우리가족 어플</title>
+<meta name="claude:search" content="가족이 함께 쓰는 생활 앱: 주간 학교·학원 시간표, 월별 가계부, 연금계좌 주식 현황. 메인에서 아이콘을 눌러 시간표나 가계부로 들어가고, 첫 화면으로 무엇을 띄울지 고를 수 있어요. 시간표는 요일·시간 격자에 일정을 추가하고 고치는 모바일 앱 모양이에요.">
 <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="도율 시간표">
+<meta name="apple-mobile-web-app-title" content="우리가족">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -17,8 +18,28 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div class="wrap">
+<!-- 메인 화면 -->
+<main class="view home" id="view-home" hidden>
+  <div class="wrap">
+    <header class="homehd">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 22 24 8l17 14"/><path d="M11 19v20a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V19"/><path d="M24 35s-7-4.3-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.7-7 9-7 9z" fill="currentColor" stroke-width="2"/></svg></span>
+      <div>
+        <h1>우리가족 어플</h1>
+        <p id="today"></p>
+      </div>
+    </header>
+    <div class="apps" id="apps"></div>
+    <div class="homefoot">
+      <button type="button" class="startbtn" id="startBtn"></button>
+      <button type="button" class="startbtn" id="homeSet">기기 설정</button>
+    </div>
+  </div>
+</main>
 
+<!-- 도율 시간표 -->
+<div class="view" id="view-schedule" hidden>
+<div class="wrap">
+<nav class="topnav"><button type="button" class="back" data-go="home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>메인</button></nav>
 <header class="hd">
   <div>
     <h1 id="title">도율 학교·학원 시간표</h1>
@@ -47,13 +68,39 @@
   <button type="button" id="setBtn">기기 설정</button>
   <span id="ver"></span>
 </footer>
-
+</div>
 </div>
 
+<!-- 가계부 (준비 중) -->
+<div class="view" id="view-budget" hidden>
+<div class="wrap">
+<nav class="topnav"><button type="button" class="back" data-go="home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>메인</button></nav>
+<header class="hd bhd"><div><h1>가계부</h1></div></header>
+<div id="budgetRoot"></div>
+</div>
+</div>
+
+<!-- 주식 -->
+<div class="view" id="view-stock" hidden>
+<div class="wrap">
+<nav class="topnav"><button type="button" class="back" data-go="home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>메인</button></nav>
+<header class="hd bhd"><div><h1>주식</h1></div></header>
+<div id="stockRoot"></div>
+</div>
+</div>
+
+<script src="js/apps.js"></script>
+<script src="js/ui.js"></script>
 <script src="js/config.js"></script>
 <script src="js/schema.js"></script>
 <script src="js/store.js"></script>
+<script src="js/remote.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/app.js"></script>
+<script src="js/budget-store.js"></script>
+<script src="js/budget.js"></script>
+<script src="js/stock-store.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/shell.js"></script>
 </body>
 </html>

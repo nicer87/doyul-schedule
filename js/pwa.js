@@ -24,7 +24,7 @@ self.PWA = (function () {
   // 지금 설치된 버전 (폰에 저장된 version.json)
   function showVersion() {
     return fetch('version.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (v) { if (v && v.version) { loaded = v.version; var el = document.getElementById('ver'); if (el) el.textContent = 'v' + loaded; } });
+      .then(function (v) { if (v && v.version) { loaded = v.version; var el = document.getElementById('ver'); if (el) el.textContent = 'v' + loaded; var hs = document.getElementById('homeSet'); if (hs) hs.textContent = '기기 설정 · v' + loaded; } });
   }
 
   // 업데이트: 결과를 { ok, msg } 로 알려줌

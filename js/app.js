@@ -10,42 +10,18 @@
   var selDay = todayIdx();
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------- 유틸 ---------- */
-  function h(tag, props) {
-    var el = document.createElement(tag);
-    if (props) Object.keys(props).forEach(function (k) {
-      var v = props[k];
-      if (v == null || v === false) return;
-      if (k === 'class') el.className = v;
-      else if (k === 'text') el.textContent = v;
-      else if (k === 'style') el.setAttribute('style', v);
-      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
-      else if (k in el && k !== 'list' && k !== 'type') el[k] = v;
-      else el.setAttribute(k, v === true ? '' : v);
-    });
-    (function add(c) {
-      if (c == null || c === false) return;
-      if (Array.isArray(c)) { c.forEach(add); return; }
-      el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
-    })(Array.prototype.slice.call(arguments, 2));
-    return el;
-  }
+  /* ---------- 유틸 (공통 도구는 js/ui.js) ---------- */
+  var h = self.UI.h, toast = self.UI.toast;
   function todayIdx() { return (new Date().getDay() + 6) % 7; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function hhmm(t) { var d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function fmtDur(a, b) { var d = toMin(b) - toMin(a), hh = Math.floor(d / 60), mm = d % 60; return (hh ? hh + '시간' : '') + (mm ? (hh ? ' ' : '') + mm + '분' : ''); }
   function won(n) { return n.toLocaleString('ko-KR') + '원'; }
-  var toastT;
-  function toast(msg) {
-    var old = document.querySelector('.toast'); if (old) old.remove();
-    var t = h('div', { class: 'toast', role: 'status', text: msg });
-    document.body.appendChild(t); clearTimeout(toastT);
-    toastT = setTimeout(function () { t.remove(); }, 3000);
-  }
   function editable() { var s = Store.status(); return Store.hasCode() && s !== 'auth' && s !== 'setup' && s !== 'loading'; }
 
   /* ---------- 상단 상태 ---------- */
   function syncText() {
+    if (C.MODE === 'artifact') return '테스트 버전 · 이 기기 브라우저에만 저장돼요';
     var s = Store.status(), p = Store.pending(), at = Store.lastSync();
     var t = s === 'live' ? '가족과 공유 중 · ' + hhmm(at) + ' 동기화'
       : s === 'offline' ? '오프라인 · ' + (at ? hhmm(at) + '까지 내용' : '저장된 내용')
@@ -172,20 +148,7 @@
 
   /* ---------- 시트(팝업) ---------- */
   var openSheet = null;
-  function sheet(build) {
-    if (openSheet) openSheet.close();
-    var prev = document.activeElement;
-    var ov = h('div', { class: 'ov' }), box = h('div', { class: 'sh', role: 'dialog', 'aria-modal': 'true' });
-    function close() { ov.remove(); document.removeEventListener('keydown', key); openSheet = null; if (prev && prev.focus) try { prev.focus(); } catch (e) { } }
-    function key(e) { if (e.key === 'Escape') close(); }
-    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-    document.addEventListener('keydown', key);
-    box.appendChild(h('div', { class: 'grab' }));
-    build(box, close);
-    ov.appendChild(box); document.body.appendChild(ov);
-    openSheet = { close: close };
-    return close;
-  }
+  function sheet(build) { return self.UI.sheet(build); }
   function customFor(type) { return S.CUSTOM_FIELDS.filter(function (c) { return !c.types || c.types.indexOf(type) >= 0; }); }
   function openDetail(it) {
     sheet(function (box, close) {
@@ -243,7 +206,7 @@
       // [내 연락처] 폰 연락처에서 한 명 골라 번호(+이름) 채우기. 직접 입력도 그대로 가능
       var canPick = !!(navigator.contacts && navigator.contacts.select);
       var pickBtn = h('button', { type: 'button', class: 'mini pick', text: '내 연락처', title: '휴대폰 연락처에서 고르기', onclick: function () {
-        if (!canPick) { toast('이 휴대폰 브라우저는 연락처 불러오기를 지원하지 않아요. 번호를 직접 입력해 주세요'); return; }
+        if (!canPick) { toast('연락처 불러오기가 꺼져 있어요. 기기 설정의 도움말을 보거나 번호를 직접 입력해 주세요'); return; }
         navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (list) {
           var c = list && list[0]; if (!c) return;
           var tels = (c.tel || []).map(function (t) { return String(t).replace(/^\s*\+82[\s-]*/, '0'); });
@@ -452,7 +415,7 @@
       var linkIn = h('input', { class: 'in', type: 'text', readOnly: true, value: link });
       box.appendChild(h('h3', { text: '기기 설정' }));
       box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '이 기기를 쓰는 사람' }), who));
-      box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '가족 초대 링크' }), linkIn,
+      if (C.MODE !== 'artifact') box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '가족 초대 링크' }), linkIn,
         h('p', { class: 'hint', text: '이 링크를 가족에게 보내면 코드가 자동으로 들어가요.' }),
         h('div', { class: 'acts', style: 'margin-top:8px' },
           h('button', { type: 'button', class: 'btn', text: '링크 복사', onclick: function () {
@@ -463,7 +426,7 @@
           navigator.share ? h('button', { type: 'button', class: 'btn', text: '공유하기', onclick: function () {
             navigator.share({ title: C.TITLE, text: C.TITLE + ' 함께 보기', url: link }).catch(function () { });
           } }) : null)));
-      box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '문제가 있을 때' }),
+      if (C.MODE !== 'artifact') box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '문제가 있을 때' }),
         h('div', { class: 'acts', style: 'flex-wrap:wrap' },
           h('button', { type: 'button', class: 'btn', text: '최신 버전으로 새로고침', onclick: function () {
             var b = this; if (!self.PWA || b.disabled) return;
@@ -475,6 +438,17 @@
             });
           } }),
           h('button', { type: 'button', class: 'btn dng', text: '가족 코드 다시 입력', onclick: function () { close(); Store.leave(); } }))));
+      // 도움말: [내 연락처]가 안 될 때
+      var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var pickOk = !!(navigator.contacts && navigator.contacts.select);
+      box.appendChild(h('details', { class: 'help' }, h('summary', { text: '[내 연락처] 불러오기가 안 될 때' + (pickOk ? '' : ' · 지금 이 기기는 꺼져 있어요') }),
+        h('p', { text: '아이폰(사파리)은 이 기능이 기본으로 꺼져 있어요. 한 번만 켜 주세요.' }),
+        h('ol', null,
+          h('li', { text: '아이폰 설정 → 앱 → Safari → 고급 → 기능 플래그(Feature Flags)' }),
+          h('li', { text: '목록에서 "Contact Picker API"를 켜기' }),
+          h('li', { text: '이 앱을 완전히 닫았다가 다시 열기' })),
+        h('p', { class: 'hint', text: 'iOS 버전에 따라 메뉴 이름이 조금 다를 수 있어요. iOS를 업데이트하면 다시 꺼질 수 있어요. 아이폰 크롬에서는 켜도 안 돼요. 안드로이드는 크롬에서 바로 돼요. 안 되면 번호를 직접 입력하면 돼요.' })));
+      if (ios && !pickOk) box.lastChild.open = true;
       box.appendChild(h('p', { class: 'hint', text: '앱 버전 ' + ((self.PWA && self.PWA.version()) || '-') }));
       box.appendChild(h('div', { class: 'acts', style: 'margin-top:12px' }, h('span', { class: 'sp' }),
         h('button', { type: 'button', class: 'btn', text: '닫기', onclick: close }),

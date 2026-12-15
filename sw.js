@@ -8,8 +8,7 @@
  */
 var CACHE = 'doyul-app';          // 이름을 바꾸지 마세요 (바꾸면 저장된 앱 파일을 잃어요)
 var FONT_CACHE = 'doyul-font-v1';
-var CORE = ['./', 'index.html', 'css/app.css', 'js/config.js', 'js/schema.js', 'js/store.js', 'js/app.js', 'js/pwa.js',
-  'manifest.webmanifest', 'version.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+var CORE = ['./', 'index.html', 'css/app.css', 'js/config.js', 'js/apps.js', 'js/ui.js', 'js/schema.js', 'js/store.js', 'js/remote.js', 'js/pwa.js', 'js/app.js', 'js/budget-store.js', 'js/budget.js', 'js/stock-store.js', 'js/stock.js', 'js/shell.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png', 'icons/apple-touch-icon.png']; // 새 파일을 만들면 여기와 version.json 의 files 에 같이 넣기
 var OLD = ['doyul-app-v1', 'doyul-app-v2'];
 
 function fill(c) {

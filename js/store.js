@@ -177,6 +177,7 @@ self.Store = (function () {
 
   return {
     items: view,
+    api: function (body) { return api(body); }, // 가계부·주식 저장소도 같은 창구(가족 코드·이름 포함)로 서버를 부른다
     status: function () { return status; },
     error: function () { return lastError; },
     pending: function () { return queue.length; },

@@ -1,7 +1,28 @@
 {
-  "version": "1.1.0",
-  "date": "2026-12-06",
-  "notes": "업데이트는 기기 설정 버튼으로만, 게시 주소가 사라져도 계속 열림, 내 연락처 버튼",
-  "files": ["index.html", "css/app.css", "js/config.js", "js/schema.js", "js/store.js", "js/app.js", "js/pwa.js",
-    "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "sw.js"]
+  "version": "2.0.0",
+  "date": "2026-12-15",
+  "notes": "우리가족 어플: 메인 화면, 가계부, 주식(연금계좌·하락장 대응) 추가",
+  "files": [
+    "index.html",
+    "css/app.css",
+    "js/config.js",
+    "js/apps.js",
+    "js/ui.js",
+    "js/schema.js",
+    "js/store.js",
+    "js/remote.js",
+    "js/pwa.js",
+    "js/app.js",
+    "js/budget-store.js",
+    "js/budget.js",
+    "js/stock-store.js",
+    "js/stock.js",
+    "js/shell.js",
+    "manifest.webmanifest",
+    "icons/icon-192.png",
+    "icons/icon-512.png",
+    "icons/icon-512-maskable.png",
+    "icons/apple-touch-icon.png",
+    "sw.js"
+  ]
 }
