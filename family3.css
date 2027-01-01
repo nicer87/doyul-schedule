@@ -34,3 +34,8 @@ html,body,.home,.home *,.gate,.gate *{touch-action:manipulation}
 /* 코드 화면의 홈 화면 추가 */
 .inst{margin-top:12px}.inst .btn{width:100%;min-height:50px}.inst p{margin:0;font-size:13px;line-height:1.55;color:var(--sub);word-break:keep-all}
 .inst:empty{display:none}.fld+.inst{margin:0 0 16px}.gupd{display:block;margin:10px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:var(--sub);font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 도율이 알림 팝업: 어느 화면 위에나 */
+.ntf{position:fixed;left:0;right:0;top:calc(12px + env(safe-area-inset-top));z-index:60;width:min(460px,calc(100% - 24px));margin:0 auto;box-sizing:border-box;padding:16px;border-radius:20px;background:var(--card);color:var(--ink);border:2px solid #e5487a;box-shadow:0 12px 40px rgba(10,12,16,.35);animation:ntf .28s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes ntf{from{transform:translateY(-130%)}}
+.ntx b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}.ntx p{margin:4px 0 0;font-size:15.5px;line-height:1.45;color:var(--sub);overflow-wrap:anywhere;word-break:keep-all}
+.nbt{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:14px}.nbt .btn{min-height:50px}
