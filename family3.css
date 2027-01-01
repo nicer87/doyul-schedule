@@ -33,3 +33,4 @@ html,body,.home,.home *,.gate,.gate *{touch-action:manipulation}
 
 /* 코드 화면의 홈 화면 추가 */
 .inst{margin-top:12px}.inst .btn{width:100%;min-height:50px}.inst p{margin:0;font-size:13px;line-height:1.55;color:var(--sub);word-break:keep-all}
+.inst:empty{display:none}.fld+.inst{margin:0 0 16px}.gupd{display:block;margin:10px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:var(--sub);font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
