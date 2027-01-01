@@ -7,6 +7,8 @@
  */
 self.FAMILY_APPS = {
   TITLE: '우리가족 어플',
+  VERSION: '2.1.0',   // version.json 과 같게
+  LEVELUP_URL: 'level-up.html',
   SLOTS: 6,
   LIST: [
     {
@@ -20,6 +22,11 @@ self.FAMILY_APPS = {
     {
       id: 'stock', name: '주식', desc: '연금계좌 현황', color: '#7c3aed', ready: true,
       icon: '<path d="M4 19.5h16"/><path d="M5 15.5l4.5-4.5 3.5 3 6-6.5"/><path d="M15 7.5h4v4"/>'
+    },
+    {
+      id: 'levelup', name: '도율 LEVEL UP', desc: '미션 · 캐릭터 · 놀이', color: '#e5487a', ready: true,
+      levels: [{ id: '', name: '도율이 + 부모님', desc: '놀이와 미션 확인·설정 모두' }, { id: 'child', name: '도율이만', desc: '부모님 화면은 안 보여요' }],   // 상세 권한. 권한 이름은 levelup, levelup:child
+      icon: '<path d="M12 3.5l2.600 5.300 5.900.9-4.250 4.100 1 5.800L12 16.900l-5.250 2.700 1-5.800L3.500 9.700l5.900-.9z"/>'
     }
   ]
 };

@@ -376,6 +376,7 @@
   }
   var hashCode = joinCodeFromHash();
   function showGate() {
+    if (!hashCode || self.PermStore.hasPw()) return;   // 코드 화면은 js/admin.js 하나. 여기는 예전 초대 링크(#join)로 들어왔을 때만
     if (gateEl) return;
     var code = h('input', { class: 'in code', type: 'text', maxLength: 20, autocapitalize: 'characters', autocomplete: 'off', placeholder: '예) K7P2QX', value: hashCode });
     var who = h('input', { class: 'in', type: 'text', maxLength: 30, placeholder: '예) 아빠, 엄마, 할머니', value: Store.getWho() });
@@ -415,7 +416,8 @@
       var linkIn = h('input', { class: 'in', type: 'text', readOnly: true, value: link });
       box.appendChild(h('h3', { text: '기기 설정' }));
       box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '이 기기를 쓰는 사람' }), who));
-      if (C.MODE !== 'artifact') box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '가족 초대 링크' }), linkIn,
+      box.appendChild(self.Perm.mine());
+      if (!self.Perm.on()) box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '가족 초대 링크' }), linkIn,
         h('p', { class: 'hint', text: '이 링크를 가족에게 보내면 코드가 자동으로 들어가요.' }),
         h('div', { class: 'acts', style: 'margin-top:8px' },
           h('button', { type: 'button', class: 'btn', text: '링크 복사', onclick: function () {
@@ -437,7 +439,7 @@
               else { b.disabled = false; b.textContent = '최신 버전으로 새로고침'; }
             });
           } }),
-          h('button', { type: 'button', class: 'btn dng', text: '가족 코드 다시 입력', onclick: function () { close(); Store.leave(); } }))));
+          null)));
       // 도움말: [내 연락처]가 안 될 때
       var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var pickOk = !!(navigator.contacts && navigator.contacts.select);
