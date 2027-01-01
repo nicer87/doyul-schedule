@@ -2,6 +2,10 @@
 
 새 버전을 올릴 때마다 맨 위에 적어 두세요. `version.json` 의 version 과 같은 번호를 써요.
 
+## 2.1.1 — 2027-01-01
+- 앱 버전 글자를 여러 번 누를 때 화면이 확대되던 문제 수정, 누르는 자리 넓힘 (family3.css, js/admin.js)
+- 관리자 모드는 코드 입력 화면에서만 들어감. 관리자 비밀번호를 처음 정할 때만 메인에서도 열림 (js/admin.js 의 door)
+
 ## 2.1.0 — 2027-01-01  도율 LEVEL UP · 관리자 모드
 - 메인 화면에 도율 LEVEL UP 추가 (level-up.html 한 파일, js/levelup.js 가 열어 줌)
 - 관리자 모드: 앱 버전을 5번 누르면 열림. 사용자 코드 발급, 기능별 권한, LEVEL UP 은 '도율이만'까지 (js/admin.js, js/perm-store.js)

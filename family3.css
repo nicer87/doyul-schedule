@@ -24,7 +24,9 @@ body.viewas #view-levelup{bottom:52px}
 .ad-w{width:100%;min-height:50px}.ad-card .ad-w{margin-top:10px}.ad-lb{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:6px}
 .vbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--accent);color:var(--accent-ink);font-size:14.5px;font-weight:700}.vbar button{border:1.5px solid currentColor;background:none;border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer}
 /* 앱 버전 글자(5번 이어서 누르면 관리자 모드) */
-.appver{margin:14px auto 0;padding:12px 24px;width:max-content;max-width:100%;text-align:center;font-size:12.5px;color:var(--mute);user-select:none;-webkit-user-select:none;touch-action:manipulation}.gate .appver{margin:10px auto -10px;font-size:12.5px;color:var(--mute)}
+/* 빠르게 여러 번 눌러도 화면이 확대되지 않게. 두 손가락 확대는 그대로 됨 */
+html,body,.home,.home *,.gate,.gate *{touch-action:manipulation}
+.appver{margin:6px auto 0;padding:22px 24px;min-width:240px;width:max-content;max-width:100%;text-align:center;font-size:12.5px;color:var(--mute);user-select:none;-webkit-user-select:none;touch-action:manipulation}.gate .appver{margin:2px auto -16px;font-size:12.5px;color:var(--mute)}
 .gate{background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,#ff8a5b 26%,var(--bg)),var(--bg) 70%)}
 .gate .first{text-align:center;padding:30px 24px 22px}.gate .first .logo{width:76px;height:76px;border-radius:24px;margin:0 auto 14px}.gate .first .logo svg{width:46px;height:46px}.gate .first h2{font-size:24px}.gate .first .err{text-align:center}
 .ad-lv{grid-column:1/-1;margin-top:6px}.ad-lv .lb{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:6px}.ad-lv .opts{grid-template-columns:1fr 1fr}.ad-lv .opt{padding:10px 12px;gap:10px}.ad-lv .opt small{word-break:keep-all}
