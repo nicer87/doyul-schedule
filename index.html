@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="family3.css">
 </head>
 <body>
 <!-- 메인 화면 -->
@@ -33,6 +34,7 @@
       <button type="button" class="startbtn" id="startBtn"></button>
       <button type="button" class="startbtn" id="homeSet">기기 설정</button>
     </div>
+    <p class="appver" data-ver id="homeVer"></p>
   </div>
 </main>
 
@@ -89,6 +91,12 @@
 </div>
 </div>
 
+<!-- 도율 LEVEL UP -->
+<div class="view" id="view-levelup" hidden><div id="luBox"></div></div>
+
+<!-- 관리자 모드 -->
+<div class="view" id="view-admin" hidden><div class="wrap" id="adminRoot"></div></div>
+
 <script src="js/apps.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/config.js"></script>
@@ -96,11 +104,14 @@
 <script src="js/store.js"></script>
 <script src="js/remote.js"></script>
 <script src="js/pwa.js"></script>
+<script src="js/perm-store.js"></script>
 <script src="js/app.js"></script>
 <script src="js/budget-store.js"></script>
 <script src="js/budget.js"></script>
 <script src="js/stock-store.js"></script>
 <script src="js/stock.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/levelup.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>
