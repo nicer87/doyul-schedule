@@ -7,7 +7,7 @@
  */
 self.FAMILY_APPS = {
   TITLE: '우리가족 어플',
-  VERSION: '2.1.5',   // version.json 과 같게
+  VERSION: '2.1.7',   // version.json 과 같게
   LEVELUP_URL: 'level-up.html',
   SLOTS: 6,
   LIST: [
