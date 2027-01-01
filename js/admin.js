@@ -23,12 +23,17 @@
 
   /* ---------- 권한 판단 ---------- */
   function can(id) {
-    if (id === 'home' || id === 'admin') return true;
+    if (id === 'home') return true;
+    if (id === 'admin') return door();
     if (view) return has(view.feat, id);
     if (T.isAdmin() || legacy()) return true;
     var m = T.me();   // 코드가 없는 기기는 아무 기능도 못 씀(코드 입력 화면만 나옴)
     return !!m && !m.bad && has(m.feat, id);
   }
+  /* 관리자 모드로 가는 길: 관리자 기기(메인의 칸), 코드 입력 화면(앱 버전 5번).
+     코드로 쓰는 중인 기기는 메인에서 못 들어감. 비밀번호를 아직 아무도 안 정했을 때만 메인에서도 열림(처음 한 번 정해야 하므로).
+     시험판은 기기가 하나라 길이 막히면 되돌릴 수 없어서 그대로 둠 */
+  function door() { return T.isTest || T.isAdmin() || legacy() || !!locked(); }
   /* 아이 폰: 상세 권한이 하나라도 '도율이만'인 코드로 쓰는 기기. 비밀번호를 알아도 관리자 모드에 못 들어감(비밀번호 칸 자체가 없음).
      풀려면 부모님 관리자 기기에서 그 사용자의 기능을 바꿔야 함 */
   function kid() { var m = T.me(); return !T.isAdmin() && !!m && Array.isArray(m.feat) && m.feat.some(function (f) { return f.split(':')[1] === 'child'; }); }
@@ -195,13 +200,18 @@
     if (!adm && !(m && !m.bad) && !legacy()) { var d = h('details', { class: 'help' }, h('summary', { text: '받은 코드 넣기' })); d.appendChild(codeForm(function (u) { self.UI.closeSheet(); toast(u.name + '님 권한으로 바꿨어요'); self.Shell.show('home'); })); box.appendChild(d); }
     return box;
   }
-  /* 숨은 관리자 단추: '앱 버전' 글자를 5번 이어서 누름 (메인 화면과 코드 입력 화면). SEA TRIAL MATE와 같음 */
+  /* 숨은 관리자 단추: 코드 입력 화면의 '앱 버전' 글자를 5번 이어서 누름. 들어갈 수 있는지는 door() 가 정함 */
   var n = 0, last = 0;
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('[data-ver]')) { n = 0; return; }
-    var now = Date.now(); n = now - last < 900 ? n + 1 : 1; last = now;
-    if (n >= 5) { n = 0; self.Shell.go('admin'); }
-  });
+  function onVer(e) { return e.target.closest && e.target.closest('[data-ver]'); }
+  function hit() { var now = Date.now(); n = now - last < 1200 ? n + 1 : 1; last = now; if (n >= 5) { n = 0; if (door()) self.Shell.go('admin'); } }
+  var sx = 0, sy = 0;
+  document.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+  /* 아이폰은 두 번 누르면 확대하므로, 이 글자 위에서는 손을 뗄 때 바로 세고 확대를 막음(화면을 미는 동작은 빼고) */
+  document.addEventListener('touchend', function (e) {
+    if (!onVer(e)) return; var t = e.changedTouches[0]; if (Math.abs(t.clientX - sx) > 12 || Math.abs(t.clientY - sy) > 12) return;
+    if (e.cancelable) e.preventDefault(); hit();
+  }, { passive: false });
+  document.addEventListener('click', function (e) { if (onVer(e)) hit(); });
   self.ViewHooks = self.ViewHooks || {};
   self.ViewHooks.admin = function () { st.test = false; if (view) setView(null); if (st.page !== 'user') st.page = 'home'; render(); if (T.refresh) T.refresh(); };
   /* 시트에서 권한이 바뀌면 바로 반영 */
