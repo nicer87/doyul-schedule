@@ -57,6 +57,7 @@
     if (!w) return;
     gate = h('div', { class: 'gate' }, h('div', { class: 'card first' }, logo(), h('h2', { text: A.TITLE }), h('p', { text: w === 'need' ? '받은 코드를 넣어 주세요. 처음 한 번만 넣으면 돼요.' : MSG[w] }),
       codeForm(function (u) { toast(u.name + '님, 반가워요!'); self.Shell.show('home'); }),
+      self.PWA && self.PWA.installBox ? self.PWA.installBox() : null,
       h('p', { class: 'appver', 'data-ver': '', text: '앱 버전 ' + A.VERSION })));
     document.body.appendChild(gate);
   }
@@ -169,7 +170,7 @@
         u.st === 'off' ? h('button', { type: 'button', class: 'btn', text: '다시 켜기', onclick: function () { act(T.edit(u.code, { st: 'ok' }), function () { go('user', { msg: '다시 켰어요.' }); }); } })
           : h('button', { type: 'button', class: 'btn dng', text: '사용 끊기', onclick: function () { var x = this; twice(x, '한 번 더 누르면 끊어요', function () { act(T.edit(u.code, { st: 'off' }), function () { go('user', { msg: '끊었어요. 기록은 그대로 남아 있어요.' }); }); }); } }),
         u.st === 'off' ? h('button', { type: 'button', class: 'btn dng ad-full', text: '목록에서 삭제', onclick: function () { var x = this; twice(x, '한 번 더 누르면 지워요', function () { act(T.remove(u.code), function () { go('list', { msg: u.name + '을(를) 목록에서 지웠어요.' }); }); }); } }) : null));
-      var t = h('textarea', { class: 'in', readOnly: true, rows: 7, 'aria-label': '보낼 메시지', value: '[' + A.TITLE + ']\n' + u.name + '님 코드: ' + u.code + '\n사용 기한: 영구\n쓸 수 있는 기능: ' + fname(u.feat) + '\n앱을 열고 처음 한 번만 코드를 넣어 주세요.' });
+      var t = h('textarea', { class: 'in', readOnly: true, rows: T.isTest ? 7 : 11, 'aria-label': '보낼 메시지', value: '[' + A.TITLE + ']\n' + (T.isTest ? '' : '앱 주소: ' + location.origin + location.pathname.replace(/index\.html$/, '') + '\n') + u.name + '님 코드: ' + u.code + '\n사용 기한: 영구\n쓸 수 있는 기능: ' + fname(u.feat) + (T.isTest ? '\n앱을 열고 처음 한 번만 코드를 넣어 주세요.' : '\n\n주소를 열어 홈 화면에 추가한 다음, 그 앱을 열고 코드를 넣어 주세요. 코드는 처음 한 번만 넣으면 돼요.\n이미 쓰고 있으면 기기 설정에서 최신 버전으로 새로고침한 뒤 코드를 넣어 주세요.') });
       b.appendChild(card(h('span', { class: 'ad-lb', text: '보낼 메시지' }), t, h('button', { type: 'button', class: 'btn pri ad-w', text: '메시지 복사', onclick: function () {
         var bad = function () { t.focus(); t.select(); toast('글을 길게 눌러 복사해 주세요'); }; try { navigator.clipboard.writeText(t.value).then(function () { toast('복사했어요'); }, bad); } catch (e) { bad(); }
       } })));
