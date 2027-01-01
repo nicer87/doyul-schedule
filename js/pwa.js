@@ -86,9 +86,16 @@ self.PWA = (function () {
     else if (/KAKAOTALK/i.test(ua)) btn('인터넷 앱으로 열기', function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.split('#')[0]); });
     else if (ask) btn('홈 화면에 추가', function () { var a = ask; ask = null; a.prompt(); a.userChoice.then(function () { draw(); }); });
     else if (ios) tip('홈 화면에 추가하기: 사파리 공유 버튼 → 홈 화면에 추가. 코드는 추가한 앱을 열어서 넣어 주세요.');
-    else if (/Android/.test(ua)) tip('홈 화면에 추가하기: 크롬 메뉴(점 세 개) → 홈 화면에 추가');
+    else if (/Android/.test(ua) || navigator.maxTouchPoints > 1) tip('홈 화면에 추가하기: 크롬 메뉴(점 세 개) → 홈 화면에 추가');
   }
   function installBox() { box = self.UI.h('div', { class: 'inst' }); draw(); return box; }
+  /* 코드 화면용 업데이트 버튼 (기기 설정에 들어갈 수 없을 때도 새 버전을 받게) */
+  function updateBtn() {
+    return self.UI.h('button', { type: 'button', class: 'gupd', text: '최신 버전으로 새로고침', onclick: function () {
+      var b = this; if (b.disabled) return; b.disabled = true; b.textContent = '확인하는 중…';
+      update().then(function (r) { self.UI.toast(r.msg); if (r.ok && r.reload) setTimeout(function () { location.reload(); }, 900); else { b.disabled = false; b.textContent = '최신 버전으로 새로고침'; } });
+    } });
+  }
 
-  return { installBox: installBox, version: function () { return loaded; }, update: update, hardReload: function () { return update().then(function (r) { location.reload(); return r; }); } };
+  return { installBox: installBox, updateBtn: updateBtn, version: function () { return loaded; }, update: update, hardReload: function () { return update().then(function (r) { location.reload(); return r; }); } };
 })();

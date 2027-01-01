@@ -417,6 +417,7 @@
       box.appendChild(h('h3', { text: '기기 설정' }));
       box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '이 기기를 쓰는 사람' }), who));
       box.appendChild(self.Perm.mine());
+      box.appendChild(self.PWA.installBox());
       if (!self.Perm.on()) box.appendChild(h('div', { class: 'fld' }, h('span', { class: 'lb', text: '가족 초대 링크' }), linkIn,
         h('p', { class: 'hint', text: '이 링크를 가족에게 보내면 코드가 자동으로 들어가요.' }),
         h('div', { class: 'acts', style: 'margin-top:8px' },

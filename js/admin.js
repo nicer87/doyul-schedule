@@ -58,6 +58,7 @@
     gate = h('div', { class: 'gate' }, h('div', { class: 'card first' }, logo(), h('h2', { text: A.TITLE }), h('p', { text: w === 'need' ? '받은 코드를 넣어 주세요. 처음 한 번만 넣으면 돼요.' : MSG[w] }),
       codeForm(function (u) { toast(u.name + '님, 반가워요!'); self.Shell.show('home'); }),
       self.PWA && self.PWA.installBox ? self.PWA.installBox() : null,
+      self.PWA && self.PWA.updateBtn ? self.PWA.updateBtn() : null,
       h('p', { class: 'appver', 'data-ver': '', text: '앱 버전 ' + A.VERSION })));
     document.body.appendChild(gate);
   }
